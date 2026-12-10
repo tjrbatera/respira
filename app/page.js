@@ -65,8 +65,11 @@ export default function Home() {
   return (
     <main>
       <header className="top">
-        <h1>Respira</h1>
-        <span>saiba antes de respirar</span>
+        <img src="/simbolo.png" alt="" />
+        <div className="marca">
+          <h1>Respira</h1>
+          <span>saiba antes de respirar</span>
+        </div>
       </header>
 
       <form className="busca" onSubmit={porNome}>

@@ -1,10 +1,10 @@
 :root {
-  --ink: #17201c;
-  --muted: #5d6b64;
-  --bg: #f4f1ea;
-  --card: #fffdf8;
-  --line: #e2ddd2;
-  --brand: #1f5c47;
+  --ink: #131a2c;
+  --muted: #5a6475;
+  --bg: #f8f9fb;
+  --card: #ffffff;
+  --line: #e1e5eb;
+  --brand: #0f7a74;
 }
 * { box-sizing: border-box; }
 body {
@@ -14,8 +14,10 @@ body {
   color: var(--ink);
 }
 main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-header.top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-header.top h1 { font-size: 34px; margin: 0; letter-spacing: -0.5px; color: var(--brand); }
+header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+header.top img { width: 56px; height: 56px; }
+header.top .marca { display: flex; flex-direction: column; }
+header.top h1 { font-size: 34px; margin: 0; letter-spacing: -0.5px; color: var(--ink); line-height: 1; }
 header.top span { color: var(--muted); font-size: 15px; }
 .busca { display: flex; gap: 8px; margin: 18px 0 10px; flex-wrap: wrap; }
 .busca input {
