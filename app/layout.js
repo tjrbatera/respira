@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Respira · saiba antes de respirar",
-  description: "Previsão de fumaça de queimadas no seu bairro, em linguagem simples.",
+  description: "Previsão de fumaça de queimadas na sua cidade, em linguagem simples.",
 };
 
 export default function RootLayout({ children }) {
