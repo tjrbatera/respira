@@ -27,10 +27,10 @@ export default function Home() {
     setErro("");
     setCarregando(true);
     try {
-      const janela = modoReplay ? await replay(lugar.lat, lugar.lon) : await previsao(lugar.lat, lugar.lon);
-      const c = conselho(janela);
+      const dados = modoReplay ? await replay(lugar.lat, lugar.lon) : await previsao(lugar.lat, lugar.lon);
+      const c = conselho(dados);
       if (!c) throw new Error("Sem dados para este local.");
-      setRes({ lugar, janela, c, modoReplay });
+      setRes({ lugar, janela: dados.janela, origem: dados.origem, c, modoReplay });
     } catch (e) {
       setErro("Não consegui buscar os dados agora. Tente de novo em instantes.");
     } finally {
@@ -113,6 +113,7 @@ export default function Home() {
             lat={res.lugar.lat}
             lon={res.lugar.lon}
             cor={res.c.nivel.cor}
+            origem={res.origem && !res.origem.cercada ? res.origem : null}
             rotulo={`${Math.round(res.c.pico.pm)} µg/m³ no pico`}
           />
 

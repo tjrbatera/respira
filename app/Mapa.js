@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export default function Mapa({ lat, lon, cor, rotulo }) {
+export default function Mapa({ lat, lon, cor, rotulo, origem }) {
   const ref = useRef(null);
   const mapa = useRef(null);
   const camada = useRef(null);
@@ -19,16 +19,27 @@ export default function Mapa({ lat, lon, cor, rotulo }) {
           maxZoom: 18,
         }).addTo(mapa.current);
       }
-      mapa.current.setView([lat, lon], 9);
       if (camada.current) camada.current.remove();
+      const itens = [];
+      if (origem) {
+        itens.push(
+          L.polyline([[origem.lat, origem.lon], [lat, lon]], { color: "#5a6475", weight: 3, dashArray: "8 8" }),
+          L.circleMarker([origem.lat, origem.lon], { radius: 6, color: "#5a6475", fillColor: "#9aa3b2", fillOpacity: 1, weight: 2 })
+            .bindTooltip(`fumaça vem daqui (${origem.direcao})`, { permanent: true, direction: "top", offset: [0, -6] })
+        );
+        mapa.current.fitBounds([[origem.lat, origem.lon], [lat, lon]], { padding: [50, 50] });
+      } else {
+        mapa.current.setView([lat, lon], 9);
+      }
       camada.current = L.layerGroup([
+        ...itens,
         L.circle([lat, lon], { radius: 25000, color: cor, fillColor: cor, fillOpacity: 0.35, weight: 2 }),
         L.circleMarker([lat, lon], { radius: 7, color: "#fff", fillColor: cor, fillOpacity: 1, weight: 2 })
           .bindTooltip(rotulo, { permanent: true, direction: "top", offset: [0, -8] }),
       ]).addTo(mapa.current);
     })();
     return () => { ativo = false; };
-  }, [lat, lon, cor, rotulo]);
+  }, [lat, lon, cor, rotulo, origem]);
 
   return <div id="mapa" ref={ref} />;
 }
