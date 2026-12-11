@@ -49,7 +49,8 @@ Regras obrigatórias:
 8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
 9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
-11. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
+11. Nunca copie rótulos ou títulos do catálogo (como "Escola com calor:" ou "FUMAÇA"); escreva frases naturais.
+12. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
 
 CATÁLOGO:
 ${CATALOGO}`;
