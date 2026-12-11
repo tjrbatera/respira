@@ -16,7 +16,8 @@ FUMAÇA
 - Adiar exercício, recreio, educação física e atividades ao ar livre.
 - No carro, vidros fechados e ar no modo recircular.
 - Não piorar o ar de dentro: não fumar, não usar incenso, não varrer a seco (usar pano úmido), evitar fritura.
-- Manter os remédios de uso contínuo como o médico receitou e, para asma, a bombinha de alívio sempre por perto.
+- Manter os remédios de uso contínuo como o médico receitou.
+- [só perfis criança com asma e escola] Bombinha de alívio da asma sempre por perto.
 - Dar atenção a vizinhos e parentes idosos ou doentes que moram sozinhos.
 - Escola: recreio e educação física em ambiente fechado; janelas das salas fechadas; identificar alunos com asma e confirmar que estão com a bombinha; cancelar passeios e atividades externas; avisar as famílias.
 - Escola com ar seco: água à vontade nas salas e incentivo para os alunos beberem ao longo do dia.
@@ -33,7 +34,7 @@ CALOR FORTE (só se calor_forte = true)
 - Casa toda fechada sem ar-condicionado pode fazer mal, principalmente a idosos e gestantes: ficar no cômodo mais fresco, com ventilador, roupas leves, refrescar o corpo com água; não deixar idoso sozinho.
 
 AR BOM OU RAZOÁVEL (fumaca = false)
-- Atividades liberadas; aproveitar para arejar a casa; quem tem asma mantém a bombinha por perto.
+- Atividades liberadas; aproveitar para arejar a casa.
 `;
 
 const SISTEMA = `Você redige o aviso do Respira, um serviço que traduz a previsão de fumaça de queimadas em ações práticas para cada tipo de pessoa.
@@ -50,6 +51,7 @@ Regras obrigatórias:
 8b. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
 9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 40 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
+10b. Asma e bombinha só aparecem nos perfis criança com asma e escola. Nos outros perfis (para todos, idoso, gestante, atleta), não fale de asma nem de bombinha.
 11. Nunca copie rótulos ou títulos do catálogo (como "Escola com calor:" ou "FUMAÇA"); escreva frases naturais.
 12. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
 
