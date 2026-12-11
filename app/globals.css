@@ -67,3 +67,27 @@ button.link {
 .barras > div.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .leitura { margin: 8px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .selo.seco { background: #fdf1e2; color: #8a4b08; border: 1px solid #f0d2a8; margin-left: 6px; }
+.perfis { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 12px; }
+.perfis > span { color: var(--muted); font-size: 14px; margin-right: 4px; }
+button.chip {
+  padding: 7px 12px; font-size: 14px; border-radius: 999px; background: #fff; color: var(--ink); border: 1.5px solid var(--line);
+}
+button.chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.ia-tag { font-size: 13px; font-weight: 600; color: var(--brand); margin: 10px 0 2px; }
+.ia-tag.neutro { color: var(--muted); }
+.ia-carregando { margin: 12px 0; color: var(--brand); font-size: 14px; font-weight: 600; }
+.barra-carga { display: block; height: 12px; border-radius: 6px; background: #e9edf2; margin-top: 10px; animation: pulsa 1.2s ease-in-out infinite; }
+.barra-carga.curta { width: 70%; }
+@keyframes pulsa { 50% { opacity: 0.45; } }
+.atendimento { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fdecec; color: #7d1f1f; font-size: 14px; line-height: 1.5; }
+.msg-familias { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: #eef6f6; border: 1px solid #cfe5e4; }
+.msg-familias .msg-titulo { font-size: 13px; font-weight: 700; color: #0b4f4b; }
+.msg-familias p { margin: 6px 0 8px; font-size: 15px; }
+button.comparar { width: 100%; margin: 4px 0 14px; }
+.comparacao { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.card.mini { padding: 12px 14px; margin: 0; }
+.card.mini h3 { font-size: 16px; margin: 6px 0; line-height: 1.35; }
+.card.mini ul { padding-left: 18px; margin: 4px 0 0; font-size: 14px; }
+.card.mini li { margin-bottom: 4px; }
+.mini-perfil { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 8px; border-radius: 999px; }
+.card.mini .nota { color: var(--muted); font-size: 14px; }

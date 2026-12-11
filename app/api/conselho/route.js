@@ -1,0 +1,157 @@
+import { PERFIL } from "@/lib/perfis";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+const MODELO = "claude-sonnet-5-5";
+
+// Catálogo fechado de condutas (baseado nas orientações usuais do Ministério da Saúde e da OMS
+// para fumaça de queimadas, ar seco e calor). A IA só escolhe e redige; não cria conduta nova.
+const CATALOGO = `
+FUMAÇA
+- Ficar em casa ou em ambiente fechado no período de ar pesado, sobretudo no pior momento.
+- Fechar portas e janelas antes da fumaça chegar (por exemplo, já à tarde se o pior é à noite).
+- Escolher um cômodo para ser o "cômodo de ar limpo": bem fechado, com purificador de filtro HEPA ou ventilador com filtro de ar-condicionado preso na frente.
+- Se precisar sair: máscara PFF2 (N95) bem ajustada. Máscara de pano ou cirúrgica não filtra fumaça.
+- Adiar exercício, recreio, educação física e atividades ao ar livre.
+- No carro, vidros fechados e ar no modo recircular.
+- Não piorar o ar de dentro: não fumar, não usar incenso, não varrer a seco (usar pano úmido), evitar fritura.
+- Manter os remédios de uso contínuo como o médico receitou e, para asma, a bombinha de alívio sempre por perto.
+- Dar atenção a vizinhos e parentes idosos ou doentes que moram sozinhos.
+- Escola: recreio e educação física em ambiente fechado; janelas das salas fechadas; identificar alunos com asma e confirmar que estão com a bombinha; cancelar passeios e atividades externas; avisar as famílias.
+- Atleta: trocar o treino por academia ou casa com janelas fechadas; reavaliar provas no período; voltar aos poucos quando o ar melhorar.
+- Gestante: não faltar ao pré-natal, indo de carro com vidros fechados e PFF2 na rua.
+
+AR MUITO SECO (só se ar_muito_seco = true)
+- Beber água ao longo do dia, mesmo sem sede; soro fisiológico no nariz.
+- Umidificador ou toalha molhada no cômodo fechado. Contra a fumaça, o umidificador sozinho não basta: precisa do cômodo fechado e do filtro.
+- Evitar esforço ao ar livre entre 10h e 16h.
+
+CALOR FORTE (só se calor_forte = true)
+- Casa toda fechada sem ar-condicionado pode fazer mal, principalmente a idosos e gestantes: ficar no cômodo mais fresco, com ventilador, roupas leves, refrescar o corpo com água; não deixar idoso sozinho.
+
+AR BOM OU RAZOÁVEL (fumaca = false)
+- Atividades liberadas; aproveitar para arejar a casa; quem tem asma mantém a bombinha por perto.
+`;
+
+const SISTEMA = `Você redige o aviso do Respira, um serviço que traduz a previsão de fumaça de queimadas em ações práticas para cada tipo de pessoa.
+
+Regras obrigatórias:
+1. Use somente os dados do resumo recebido. Não invente números, horários, dias, duração nem nível do ar. Cite dias e períodos exatamente como vêm no resumo (ex.: "segunda (09/09) à noite").
+2. Use somente condutas do CATÁLOGO abaixo, escolhendo e adaptando as que mais importam para o perfil. Não acrescente remédios, doses, diagnósticos ou condutas fora do catálogo.
+3. NÃO escreva quando procurar atendimento médico nem sinais de alarme: isso já aparece fixo na tela, separado.
+4. Título: uma frase curta (até 14 palavras) dizendo o principal a fazer e até quando, falando direto com a pessoa do perfil.
+5. Conselhos: de 3 a 4 itens, cada um com até 22 palavras, no imperativo, concretos e práticos para o perfil. O mais importante primeiro.
+6. Se ar_muito_seco e fumaça ao mesmo tempo, inclua a conduta combinada (cômodo fechado + umidificador + filtro), deixando claro que o umidificador sozinho não basta.
+7. Se calor_forte e o perfil for idoso, gestante ou geral, inclua o cuidado com o calor.
+8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
+9. Perfil escola: preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
+10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
+
+CATÁLOGO:
+${CATALOGO}`;
+
+const FERRAMENTA = {
+  name: "aviso",
+  description: "Entrega o aviso do Respira para o perfil.",
+  input_schema: {
+    type: "object",
+    properties: {
+      titulo: { type: "string" },
+      conselhos: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 4 },
+      mensagem_familias: { type: "string" },
+    },
+    required: ["titulo", "conselhos", "mensagem_familias"],
+  },
+};
+
+// Proteções simples contra abuso: cache das respostas e limite por IP (por instância).
+const cache = new Map();
+const usos = new Map();
+const LIMITE = 40; // chamadas novas por IP a cada 10 min
+
+function limpo(v) {
+  if (v === null || typeof v === "boolean" || typeof v === "number") return v;
+  return String(v ?? "").slice(0, 120);
+}
+
+export async function POST(req) {
+  const chave = process.env.ANTHROPIC_API_KEY;
+  if (!chave) return Response.json({ erro: "sem chave" }, { status: 503 });
+
+  let corpo;
+  try {
+    corpo = await req.json();
+  } catch {
+    return Response.json({ erro: "pedido inválido" }, { status: 400 });
+  }
+  const perfil = PERFIL[corpo?.perfil];
+  if (!perfil || typeof corpo?.resumo !== "object") return Response.json({ erro: "pedido inválido" }, { status: 400 });
+
+  const CAMPOS = [
+    "nivel", "fumaca", "pior_momento", "inicio", "fim", "duracao", "vezes_limite_oms",
+    "fumaca_cerca_a_regiao", "ar_muito_seco", "umidade_minima_pct", "calor_forte", "temperatura_maxima_c",
+  ];
+  const resumo = Object.fromEntries(CAMPOS.map((k) => [k, limpo(corpo.resumo[k])]));
+  resumo.cidade = limpo(corpo.cidade);
+  resumo.modo = corpo.replay ? "replay de um episódio real de 2024 (escreva como o aviso daquele momento)" : "previsão para as próximas 48 horas";
+
+  const id = JSON.stringify([perfil.id, resumo]);
+  if (cache.has(id)) return Response.json(cache.get(id));
+
+  const ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].trim();
+  const agora = Date.now();
+  const lista = (usos.get(ip) || []).filter((t) => agora - t < 600000);
+  if (lista.length >= LIMITE) return Response.json({ erro: "limite" }, { status: 429 });
+  lista.push(agora);
+  usos.set(ip, lista);
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": chave,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: MODELO,
+        max_tokens: 700,
+        system: SISTEMA,
+        tools: [FERRAMENTA],
+        tool_choice: { type: "tool", name: "aviso" },
+        messages: [
+          {
+            role: "user",
+            content: `Perfil: ${perfil.para}.\nResumo dos dados:\n${JSON.stringify(resumo, null, 2)}`,
+          },
+        ],
+      }),
+    });
+    if (!r.ok) {
+      console.error("Anthropic", r.status, (await r.text()).slice(0, 300));
+      return Response.json({ erro: "ia indisponível" }, { status: 502 });
+    }
+    const j = await r.json();
+    const uso = j.content?.find((b) => b.type === "tool_use")?.input;
+    if (!uso?.titulo || !Array.isArray(uso.conselhos) || !uso.conselhos.length) {
+      return Response.json({ erro: "resposta incompleta" }, { status: 502 });
+    }
+    const saida = {
+      titulo: String(uso.titulo).slice(0, 160),
+      conselhos: uso.conselhos.slice(0, 4).map((x) => String(x).slice(0, 220)),
+      mensagem_familias: perfil.id === "escola" ? String(uso.mensagem_familias || "").slice(0, 400) : "",
+    };
+    if (cache.size > 500) cache.clear();
+    cache.set(id, saida);
+    return Response.json(saida);
+  } catch (e) {
+    console.error("Falha na IA", e?.name || e);
+    return Response.json({ erro: "ia indisponível" }, { status: 502 });
+  } finally {
+    clearTimeout(timer);
+  }
+}

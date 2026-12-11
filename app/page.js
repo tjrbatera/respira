@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { buscarCidade, previsao, replay, conselho, nivel, NIVEIS } from "@/lib/ar";
+import { PERFIS, PERFIL, COMPARAR } from "@/lib/perfis";
 
 const Mapa = dynamic(() => import("./Mapa"), { ssr: false });
 
@@ -26,6 +27,10 @@ export default function Home() {
   const [res, setRes] = useState(null);
   const [detalhes, setDetalhes] = useState(false);
   const [barra, setBarra] = useState(null);
+  const [perfil, setPerfil] = useState("crianca_asma");
+  const [comparar, setComparar] = useState(false);
+  const [ia, setIa] = useState({}); // chave "consulta|perfil" -> { estado, dados }
+  const [copiado, setCopiado] = useState(false);
 
   // Modo demonstração: em dezembro não há fumaça, então a tela abre no replay de São Paulo.
   useEffect(() => {
@@ -39,7 +44,7 @@ export default function Home() {
       const dados = modoReplay ? await replay(lugar.lat, lugar.lon) : await previsao(lugar.lat, lugar.lon);
       const c = conselho(dados);
       if (!c) throw new Error("Sem dados para este local.");
-      setRes({ lugar, janela: dados.janela, origem: dados.origem, c, modoReplay });
+      setRes({ id: Date.now(), lugar, janela: dados.janela, origem: dados.origem, c, modoReplay });
       setBarra(null);
     } catch (e) {
       setErro("Não consegui buscar os dados agora. Tente de novo em instantes.");
@@ -68,6 +73,37 @@ export default function Home() {
       (p) => consultar({ nome: "Sua localização", lat: p.coords.latitude, lon: p.coords.longitude }),
       () => { setCarregando(false); setErro("Não consegui sua localização. Digite a cidade."); }
     );
+  }
+
+  // Pede à IA o conselho de cada perfil visível (com cache por consulta e perfil).
+  useEffect(() => {
+    if (!res) return;
+    const precisa = comparar ? [perfil, ...COMPARAR] : [perfil];
+    for (const pid of new Set(precisa)) {
+      const k = `${res.id}|${pid}`;
+      if (ia[k]) continue;
+      setIa((v) => ({ ...v, [k]: { estado: "carregando" } }));
+      fetch("/api/conselho", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ perfil: pid, resumo: res.c.resumo, cidade: res.lugar.nome, replay: res.modoReplay }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((dados) => setIa((v) => ({ ...v, [k]: { estado: "ok", dados } })))
+        .catch(() => setIa((v) => ({ ...v, [k]: { estado: "erro" } })));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [res, perfil, comparar]);
+
+  const iaDe = (pid) => (res ? ia[`${res.id}|${pid}`] : null);
+  const atual = iaDe(perfil);
+  const dicasRegra = res ? res.c.dicas.filter((d) => !d.startsWith("Falta de ar")) : [];
+
+  function copiar(txt) {
+    navigator.clipboard?.writeText(txt).then(() => {
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    });
   }
 
   const max = res ? Math.max(60, ...res.janela.map((x) => x.pm)) : 60;
@@ -112,6 +148,21 @@ export default function Home() {
               fumaça de 2024. Digite sua cidade ou toque em “Onde estou” para ver o ar de hoje.
             </p>
           )}
+          <div className="perfis" role="group" aria-label="Para quem é o alerta">
+            <span>Para quem é o alerta?</span>
+            {PERFIS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`chip ${perfil === p.id ? "on" : ""}`}
+                aria-pressed={perfil === p.id}
+                onClick={() => setPerfil(p.id)}
+              >
+                {p.rotulo}
+              </button>
+            ))}
+          </div>
+
           <section className="card alerta" style={{ borderColor: res.c.nivel.cor }}>
             <div className="lugar">
               {res.lugar.nome}
@@ -121,9 +172,41 @@ export default function Home() {
               {res.c.nivel.emoji} Ar {res.c.nivel.nome.toLowerCase()}
             </span>
             {res.c.seco && <span className="selo seco">Ar muito seco</span>}
-            <h2>{res.c.titulo}</h2>
+            <h2>{atual?.estado === "ok" ? atual.dados.titulo : res.c.titulo}</h2>
             <p>{res.c.texto}</p>
-            <ul>{res.c.dicas.map((d) => <li key={d}>{d}</li>)}</ul>
+
+            {atual?.estado === "ok" && (
+              <>
+                <div className="ia-tag">✨ Conselho escrito por IA para: {PERFIL[perfil].rotulo}</div>
+                <ul>{atual.dados.conselhos.map((d) => <li key={d}>{d}</li>)}</ul>
+                {atual.dados.mensagem_familias && (
+                  <div className="msg-familias">
+                    <div className="msg-titulo">Mensagem pronta para o grupo das famílias</div>
+                    <p>{atual.dados.mensagem_familias}</p>
+                    <button type="button" className="sec" onClick={() => copiar(atual.dados.mensagem_familias)}>
+                      {copiado ? "Copiada ✓" : "Copiar mensagem"}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+            {(!atual || atual.estado === "carregando") && (
+              <div className="ia-carregando">
+                ✨ Escrevendo o conselho para: {PERFIL[perfil].rotulo}…
+                <span className="barra-carga" /><span className="barra-carga curta" /><span className="barra-carga" />
+              </div>
+            )}
+            {atual?.estado === "erro" && (
+              <>
+                <div className="ia-tag neutro">Conselhos padrão (a IA não respondeu agora)</div>
+                <ul>{dicasRegra.map((d) => <li key={d}>{d}</li>)}</ul>
+              </>
+            )}
+
+            <div className="atendimento">
+              <strong>Procure atendimento se:</strong> {PERFIL[perfil].atendimento} <strong>Emergência: SAMU 192.</strong>
+            </div>
+
             <button type="button" className="link" onClick={() => setDetalhes(!detalhes)} aria-expanded={detalhes}>
               {detalhes ? "Ocultar legenda e números ▲" : "Ver legenda e números ▼"}
             </button>
@@ -167,6 +250,32 @@ export default function Home() {
               </div>
             )}
           </section>
+
+          <button type="button" className="sec comparar" onClick={() => setComparar(!comparar)} aria-expanded={comparar}>
+            {comparar ? "Fechar comparação" : "A mesma fumaça, conselhos diferentes: comparar perfis"}
+          </button>
+          {comparar && (
+            <section className="comparacao">
+              {COMPARAR.map((pid) => {
+                const r = iaDe(pid);
+                return (
+                  <div key={pid} className="card mini">
+                    <div className="mini-perfil">{PERFIL[pid].rotulo}</div>
+                    {r?.estado === "ok" ? (
+                      <>
+                        <h3>{r.dados.titulo}</h3>
+                        <ul>{r.dados.conselhos.map((d) => <li key={d}>{d}</li>)}</ul>
+                      </>
+                    ) : r?.estado === "erro" ? (
+                      <p className="nota">A IA não respondeu agora.</p>
+                    ) : (
+                      <p className="nota">✨ Escrevendo…</p>
+                    )}
+                  </div>
+                );
+              })}
+            </section>
+          )}
 
           <Mapa
             lat={res.lugar.lat}
