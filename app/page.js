@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { buscarCidade, previsao, replay, conselho, nivel } from "@/lib/ar";
+import { buscarCidade, previsao, replay, conselho, nivel, NIVEIS } from "@/lib/ar";
 
 const Mapa = dynamic(() => import("./Mapa"), { ssr: false });
 
@@ -11,6 +11,8 @@ const EXEMPLOS = [
   { nome: "São Paulo, São Paulo", lat: -23.5475, lon: -46.6361 },
   { nome: "Manaus, Amazonas", lat: -3.1019, lon: -60.025 },
 ];
+
+const FAIXAS = ["até 15", "16 a 35", "36 a 55", "56 a 150", "acima de 150"];
 
 function rotuloHora(t) {
   const [, m, d] = t.slice(0, 10).split("-");
@@ -22,6 +24,8 @@ export default function Home() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [res, setRes] = useState(null);
+  const [detalhes, setDetalhes] = useState(false);
+  const [barra, setBarra] = useState(null);
 
   // Modo demonstração: em dezembro não há fumaça, então a tela abre no replay de São Paulo.
   useEffect(() => {
@@ -36,6 +40,7 @@ export default function Home() {
       const c = conselho(dados);
       if (!c) throw new Error("Sem dados para este local.");
       setRes({ lugar, janela: dados.janela, origem: dados.origem, c, modoReplay });
+      setBarra(null);
     } catch (e) {
       setErro("Não consegui buscar os dados agora. Tente de novo em instantes.");
     } finally {
@@ -118,13 +123,46 @@ export default function Home() {
             <h2>{res.c.titulo}</h2>
             <p>{res.c.texto}</p>
             <ul>{res.c.dicas.map((d) => <li key={d}>{d}</li>)}</ul>
+            <button type="button" className="link" onClick={() => setDetalhes(!detalhes)} aria-expanded={detalhes}>
+              {detalhes ? "Ocultar legenda e números ▲" : "Ver legenda e números ▼"}
+            </button>
+            {detalhes && (
+              <div className="detalhes">
+                <h4>Legenda</h4>
+                <p className="nota">
+                  Partículas finas de fumaça (PM2.5), em microgramas por metro cúbico de ar (µg/m³), média por hora.
+                  Limite diário recomendado pela OMS: 15 µg/m³.
+                </p>
+                <ul className="legenda">
+                  {NIVEIS.map((n, i) => (
+                    <li key={n.nome} className={n.nome === res.c.nivel.nome ? "atual" : ""}>
+                      <span className="cor" style={{ background: n.cor }} />
+                      <span className="nome">{n.nome}</span>
+                      <span className="faixa">{FAIXAS[i]} µg/m³</span>
+                    </li>
+                  ))}
+                </ul>
+                {res.origem && (
+                  <>
+                    <h4>De onde vem a fumaça</h4>
+                    <p className="nota">
+                      {res.origem.cercada
+                        ? "A fumaça cobre toda a região: quase todos os pontos medidos a 250 km da cidade estão carregados."
+                        : `O lado mais carregado de fumaça, medido a 250 km da cidade nas 24 horas antes do pico, é o ${res.origem.direcao}. A linha tracejada no mapa mostra esse ponto.`}
+                    </p>
+                  </>
+                )}
+                <p className="nota">Toque numa barra do gráfico para ver o valor de cada hora.</p>
+              </div>
+            )}
           </section>
 
           <Mapa
             lat={res.lugar.lat}
             lon={res.lugar.lon}
             cor={res.c.nivel.cor}
-            rotulo={`Ar ${res.c.nivel.nome.toLowerCase()} no pico`}
+            rotulo={detalhes ? `${Math.round(res.c.pico.pm)} µg/m³ no pico` : `Ar ${res.c.nivel.nome.toLowerCase()} no pico`}
+            origem={detalhes && res.origem && !res.origem.cercada ? res.origem : null}
           />
 
           <section className="card grafico">
@@ -133,11 +171,21 @@ export default function Home() {
               {res.janela.map((x) => (
                 <div
                   key={x.t}
-                  title={`${rotuloHora(x.t)}: ar ${nivel(x.pm).nome.toLowerCase()}`}
+                  className={barra?.t === x.t ? "sel" : ""}
+                  title={detalhes ? `${rotuloHora(x.t)}: ${Math.round(x.pm)} µg/m³` : `${rotuloHora(x.t)}: ar ${nivel(x.pm).nome.toLowerCase()}`}
+                  onClick={() => detalhes && setBarra(x)}
+                  onMouseEnter={() => detalhes && setBarra(x)}
                   style={{ height: `${(x.pm / max) * 100}%`, background: nivel(x.pm).cor }}
                 />
               ))}
             </div>
+            {detalhes && (
+              <p className="leitura">
+                {barra
+                  ? `${rotuloHora(barra.t)} · ${Math.round(barra.pm)} µg/m³ · ar ${nivel(barra.pm).nome.toLowerCase()}`
+                  : "Toque numa barra para ver o valor da hora."}
+              </p>
+            )}
             <div className="eixo">
               <span>{rotuloHora(res.janela[0].t)}</span>
               <span>{rotuloHora(res.janela.at(-1).t)}</span>
