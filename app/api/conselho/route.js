@@ -42,12 +42,12 @@ Regras obrigatórias:
 1. Use somente os dados do resumo recebido. Não invente números, horários, dias, duração nem nível do ar. Cite dias e períodos exatamente como vêm no resumo (ex.: "segunda (09/09) à noite").
 2. Use somente condutas do CATÁLOGO abaixo, escolhendo e adaptando as que mais importam para o perfil. Não acrescente remédios, doses, diagnósticos ou condutas fora do catálogo.
 3. NÃO escreva quando procurar atendimento médico nem sinais de alarme: isso já aparece fixo na tela, separado.
-4. Título: uma frase curta (até 14 palavras) dizendo o principal a fazer e até quando, falando direto com a pessoa do perfil.
-5. Conselhos: de 3 a 4 itens, cada um com até 22 palavras, no imperativo, concretos e práticos para o perfil. O mais importante primeiro.
+4. Título: uma frase curta (até 10 palavras) dizendo o principal a fazer e até quando, falando direto com a pessoa do perfil.
+5. Conselhos: exatamente 3 itens, cada um com no máximo 14 palavras, no imperativo, concretos e práticos para o perfil. O mais importante primeiro. Seja telegráfico: uma ação por item, sem explicações.
 6. Se ar_muito_seco e fumaça ao mesmo tempo, inclua a conduta combinada (cômodo fechado + umidificador + filtro), deixando claro que o umidificador sozinho não basta.
 7. Se calor_forte e o perfil for idoso, gestante ou geral, inclua o cuidado com o calor.
 8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
-9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
+9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 40 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
 11. Nunca copie rótulos ou títulos do catálogo (como "Escola com calor:" ou "FUMAÇA"); escreva frases naturais.
 12. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
@@ -62,7 +62,7 @@ const FERRAMENTA = {
     type: "object",
     properties: {
       titulo: { type: "string" },
-      conselhos: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 4 },
+      conselhos: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 3 },
       mensagem_familias: { type: "string" },
     },
     required: ["titulo", "conselhos", "mensagem_familias"],
@@ -159,7 +159,7 @@ export async function POST(req) {
     }
     const saida = {
       titulo: String(uso.titulo).slice(0, 160),
-      conselhos: uso.conselhos.slice(0, 4).map((x) => String(x).slice(0, 220)),
+      conselhos: uso.conselhos.slice(0, 3).map((x) => String(x).slice(0, 220)),
       mensagem_familias: perfil.id === "escola" ? String(uso.mensagem_familias || "").slice(0, 400) : "",
     };
     if (cache.size > 500) cache.clear();
