@@ -120,6 +120,7 @@ export default function Home() {
             <span className="selo" style={{ background: res.c.nivel.cor }}>
               {res.c.nivel.emoji} Ar {res.c.nivel.nome.toLowerCase()}
             </span>
+            {res.c.seco && <span className="selo seco">Ar muito seco</span>}
             <h2>{res.c.titulo}</h2>
             <p>{res.c.texto}</p>
             <ul>{res.c.dicas.map((d) => <li key={d}>{d}</li>)}</ul>
@@ -149,6 +150,16 @@ export default function Home() {
                       {res.origem.cercada
                         ? "A fumaça cobre toda a região: quase todos os pontos medidos a 250 km da cidade estão carregados."
                         : `O lado mais carregado de fumaça, medido a 250 km da cidade nas 24 horas antes do pico, é o ${res.origem.direcao}. A linha tracejada no mapa mostra esse ponto.`}
+                    </p>
+                  </>
+                )}
+                {res.c.clima && (
+                  <>
+                    <h4>Umidade e calor</h4>
+                    <p className="nota">
+                      Umidade mínima do ar no período: {res.c.clima.urMin}% (abaixo de 30% o ar é considerado muito seco
+                      {" "}e a Defesa Civil costuma declarar estado de atenção).
+                      {res.c.clima.tempMax != null && ` Temperatura máxima: ${res.c.clima.tempMax} °C.`}
                     </p>
                   </>
                 )}

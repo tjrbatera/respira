@@ -66,3 +66,4 @@ button.link {
 .barras > div { cursor: pointer; }
 .barras > div.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .leitura { margin: 8px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.selo.seco { background: #fdf1e2; color: #8a4b08; border: 1px solid #f0d2a8; margin-left: 6px; }
