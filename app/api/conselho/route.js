@@ -120,7 +120,7 @@ export async function POST(req) {
       },
       body: JSON.stringify({
         model: MODELO,
-        max_tokens: 700,
+        max_tokens: 2000,
         system: SISTEMA,
         tools: [FERRAMENTA],
         tool_choice: { type: "auto" },
@@ -147,8 +147,11 @@ export async function POST(req) {
       const m = txt.match(/\{[\s\S]*\}/);
       try { uso = m ? JSON.parse(m[0]) : null; } catch { uso = null; }
     }
+    if (uso && typeof uso.conselhos === "string") {
+      uso.conselhos = uso.conselhos.split(/\n+/).map((x) => x.replace(/^[-•\d.\s]+/, "").trim()).filter(Boolean);
+    }
     if (!uso?.titulo || !Array.isArray(uso.conselhos) || !uso.conselhos.length) {
-      return Response.json({ erro: "resposta incompleta" }, { status: 502 });
+      return Response.json({ erro: "resposta incompleta", detalhe: `${j.stop_reason} ${JSON.stringify(uso || {}).slice(0, 200)}` }, { status: 502 });
     }
     const saida = {
       titulo: String(uso.titulo).slice(0, 160),
