@@ -19,6 +19,8 @@ FUMAÇA
 - Manter os remédios de uso contínuo como o médico receitou e, para asma, a bombinha de alívio sempre por perto.
 - Dar atenção a vizinhos e parentes idosos ou doentes que moram sozinhos.
 - Escola: recreio e educação física em ambiente fechado; janelas das salas fechadas; identificar alunos com asma e confirmar que estão com a bombinha; cancelar passeios e atividades externas; avisar as famílias.
+- Escola com ar seco: água à vontade nas salas e incentivo para os alunos beberem ao longo do dia.
+- Escola com calor: salas fechadas com ventiladores ligados, água à vontade e atividades leves (não abrir as janelas por causa do calor).
 - Atleta: trocar o treino por academia ou casa com janelas fechadas; reavaliar provas no período; voltar aos poucos quando o ar melhorar.
 - Gestante: não faltar ao pré-natal, indo de carro com vidros fechados e PFF2 na rua.
 
@@ -45,7 +47,7 @@ Regras obrigatórias:
 6. Se ar_muito_seco e fumaça ao mesmo tempo, inclua a conduta combinada (cômodo fechado + umidificador + filtro), deixando claro que o umidificador sozinho não basta.
 7. Se calor_forte e o perfil for idoso, gestante ou geral, inclua o cuidado com o calor.
 8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
-9. Perfil escola: preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
+9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
 11. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
 

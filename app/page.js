@@ -315,8 +315,15 @@ export default function Home() {
       )}
 
       <footer>
-        Orientação informativa baseada em dados públicos de previsão de qualidade do ar (Copernicus CAMS, via Open-Meteo).
-        Não substitui alertas oficiais da Defesa Civil nem orientação médica.
+        <p>
+          <strong>Tendência para a sua cidade nas próximas 48 horas.</strong> A previsão de qualidade do ar (Copernicus
+          CAMS, via Open-Meteo) é calculada em áreas de cerca de 40 km: vale para a cidade e a região, não para o bairro.
+          Fogo que ainda não foi detectado só entra na previsão depois.
+        </p>
+        <p>
+          Os conselhos são redigidos por IA a partir de uma lista fixa de condutas. Orientação informativa: não substitui
+          alertas oficiais da Defesa Civil nem orientação médica.
+        </p>
       </footer>
     </main>
   );
