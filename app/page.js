@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { buscarCidade, previsao, replay, conselho, nivel } from "@/lib/ar";
 
@@ -22,6 +22,11 @@ export default function Home() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [res, setRes] = useState(null);
+
+  // Modo demonstração: em dezembro não há fumaça, então a tela abre no replay de São Paulo.
+  useEffect(() => {
+    consultar(EXEMPLOS[1], true);
+  }, []);
 
   async function consultar(lugar, modoReplay = false) {
     setErro("");
@@ -96,6 +101,12 @@ export default function Home() {
 
       {res && (
         <>
+          {res.modoReplay && (
+            <p className="demo">
+              <strong>Modo demonstração.</strong> É isso que o Respira diria em {res.lugar.nome.split(",")[0]} na
+              fumaça de 2024. Digite sua cidade ou toque em “Onde estou” para ver o ar de hoje.
+            </p>
+          )}
           <section className="card alerta" style={{ borderColor: res.c.nivel.cor }}>
             <div className="lugar">
               {res.lugar.nome}
@@ -113,17 +124,16 @@ export default function Home() {
             lat={res.lugar.lat}
             lon={res.lugar.lon}
             cor={res.c.nivel.cor}
-            origem={res.origem && !res.origem.cercada ? res.origem : null}
-            rotulo={`${Math.round(res.c.pico.pm)} µg/m³ no pico`}
+            rotulo={`Ar ${res.c.nivel.nome.toLowerCase()} no pico`}
           />
 
           <section className="card grafico">
-            <h3>Partículas finas de fumaça (PM2.5), hora a hora</h3>
+            <h3>Fumaça hora a hora</h3>
             <div className="barras">
               {res.janela.map((x) => (
                 <div
                   key={x.t}
-                  title={`${rotuloHora(x.t)}: ${Math.round(x.pm)} µg/m³`}
+                  title={`${rotuloHora(x.t)}: ar ${nivel(x.pm).nome.toLowerCase()}`}
                   style={{ height: `${(x.pm / max) * 100}%`, background: nivel(x.pm).cor }}
                 />
               ))}
