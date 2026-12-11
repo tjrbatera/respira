@@ -99,6 +99,29 @@ export default function Home() {
   const atual = iaDe(perfil);
   const dicasRegra = res ? res.c.dicas.filter((d) => !d.startsWith("Falta de ar")) : [];
 
+  // Texto do aviso para compartilhar no WhatsApp (sem número: a pessoa escolhe o contato ou grupo).
+  function linkWhatsApp() {
+    const cidade = res.lugar.nome.split(",")[0];
+    const ok = atual?.estado === "ok";
+    const titulo = ok ? atual.dados.titulo : res.c.titulo;
+    const itens = ok ? atual.dados.conselhos : dicasRegra.slice(0, 4);
+    const linhas = [
+      `${res.c.nivel.emoji} *Respira · ${cidade}* — ar ${res.c.nivel.nome.toLowerCase()}${res.c.seco ? ", muito seco" : ""}`,
+      res.modoReplay ? "_Simulação com dados reais da fumaça de 2024_" : "",
+      `Para: ${PERFIL[perfil].rotulo}`,
+      "",
+      `*${titulo}*`,
+      res.c.texto,
+      "",
+      ...itens.map((x) => `• ${x}`),
+      "",
+      `Procure atendimento se: ${PERFIL[perfil].atendimento} Emergência: SAMU 192.`,
+      "",
+      "Veja o ar da sua cidade: https://respira-tjrbat.vercel.app",
+    ].filter((x, i, arr) => x !== "" || arr[i - 1] !== "");
+    return `https://wa.me/?text=${encodeURIComponent(linhas.join("\n"))}`;
+  }
+
   function copiar(txt) {
     navigator.clipboard?.writeText(txt).then(() => {
       setCopiado(true);
@@ -206,6 +229,9 @@ export default function Home() {
             <div className="atendimento">
               <strong>Procure atendimento se:</strong> {PERFIL[perfil].atendimento} <strong>Emergência: SAMU 192.</strong>
             </div>
+            <a className="botao-whats" href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">
+              Compartilhar este aviso no WhatsApp
+            </a>
 
             <button type="button" className="link" onClick={() => setDetalhes(!detalhes)} aria-expanded={detalhes}>
               {detalhes ? "Ocultar legenda e números ▲" : "Ver legenda e números ▼"}
