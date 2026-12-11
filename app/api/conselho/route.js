@@ -47,6 +47,7 @@ Regras obrigatórias:
 8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
 9. Perfil escola: preencha também mensagem_familias, um aviso curto (até 45 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
+11. Entregue a resposta SEMPRE chamando a ferramenta "aviso", sem texto fora dela.
 
 CATÁLOGO:
 ${CATALOGO}`;
@@ -122,7 +123,7 @@ export async function POST(req) {
         max_tokens: 700,
         system: SISTEMA,
         tools: [FERRAMENTA],
-        tool_choice: { type: "tool", name: "aviso" },
+        tool_choice: { type: "auto" },
         messages: [
           {
             role: "user",
@@ -139,7 +140,13 @@ export async function POST(req) {
       return Response.json({ erro: "ia indisponível", detalhe: `${r.status} ${tipo}` }, { status: 502 });
     }
     const j = await r.json();
-    const uso = j.content?.find((b) => b.type === "tool_use")?.input;
+    let uso = j.content?.find((b) => b.type === "tool_use")?.input;
+    if (!uso) {
+      // Plano B: o modelo respondeu em texto; tenta ler um JSON dentro dele.
+      const txt = (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+      const m = txt.match(/\{[\s\S]*\}/);
+      try { uso = m ? JSON.parse(m[0]) : null; } catch { uso = null; }
+    }
     if (!uso?.titulo || !Array.isArray(uso.conselhos) || !uso.conselhos.length) {
       return Response.json({ erro: "resposta incompleta" }, { status: 502 });
     }
