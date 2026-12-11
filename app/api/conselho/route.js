@@ -121,7 +121,7 @@ export async function POST(req) {
       body: JSON.stringify({
         model: MODELO,
         max_tokens: 2000,
-        thinking: { type: "disabled" },
+        thinking: { type: "between_tools" },
         system: SISTEMA,
         tools: [FERRAMENTA],
         tool_choice: { type: "auto" },
