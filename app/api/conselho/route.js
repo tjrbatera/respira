@@ -132,8 +132,11 @@ export async function POST(req) {
       }),
     });
     if (!r.ok) {
-      console.error("Anthropic", r.status, (await r.text()).slice(0, 300));
-      return Response.json({ erro: "ia indisponível" }, { status: 502 });
+      const txt = (await r.text()).slice(0, 300);
+      console.error("Anthropic", r.status, txt);
+      let tipo = "";
+      try { const e = JSON.parse(txt).error; tipo = `${e?.type}: ${e?.message}`.slice(0, 200); } catch {}
+      return Response.json({ erro: "ia indisponível", detalhe: `${r.status} ${tipo}` }, { status: 502 });
     }
     const j = await r.json();
     const uso = j.content?.find((b) => b.type === "tool_use")?.input;
@@ -150,7 +153,7 @@ export async function POST(req) {
     return Response.json(saida);
   } catch (e) {
     console.error("Falha na IA", e?.name || e);
-    return Response.json({ erro: "ia indisponível" }, { status: 502 });
+    return Response.json({ erro: "ia indisponível", detalhe: String(e?.name || "erro") }, { status: 502 });
   } finally {
     clearTimeout(timer);
   }
