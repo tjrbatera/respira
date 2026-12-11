@@ -46,7 +46,8 @@ Regras obrigatórias:
 5. Conselhos: exatamente 3 itens, cada um com no máximo 14 palavras, no imperativo, concretos e práticos para o perfil. O mais importante primeiro. Seja telegráfico: uma ação por item, sem explicações.
 6. Se ar_muito_seco e fumaça ao mesmo tempo, inclua a conduta combinada (cômodo fechado + umidificador + filtro), deixando claro que o umidificador sozinho não basta.
 7. Se calor_forte e o perfil for idoso, gestante ou geral, inclua o cuidado com o calor.
-8. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
+8. Trate a pessoa por "você", sempre no singular ("Feche", "Mantenha", "Proteja seu filho"), inclusive no perfil escola (fale com quem dirige a escola). Nunca use plural ("Fechem", "Mantenham").
+8b. Português do Brasil, linguagem simples de conversa. Sem µg/m³, sem siglas técnicas além de PFF2.
 9. Perfil escola: fale com a direção sobre a rotina da escola (salas, recreio, alunos com asma, famílias). Não recomende soro, remédios nem cuidados de casa; para ar seco e calor, use só as linhas "Escola com ar seco" e "Escola com calor" do catálogo. Além disso, preencha também mensagem_familias, um aviso curto (até 40 palavras) que a direção possa mandar no grupo de pais. Para os outros perfis, deixe mensagem_familias vazio.
 10. Se fumaca = false, seja breve e tranquilizador, sem alarme.
 11. Nunca copie rótulos ou títulos do catálogo (como "Escola com calor:" ou "FUMAÇA"); escreva frases naturais.
