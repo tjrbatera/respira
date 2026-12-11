@@ -264,7 +264,7 @@ export default function Home() {
               </section>
 
               <section className="card grafico">
-                <h3>Próximas 48 horas, hora a hora</h3>
+                <h3>{res.modoReplay ? "48 horas em torno do pior momento" : "Próximas 48 horas"}, hora a hora</h3>
                 <div className="barras">
                   {res.janela.map((x) => (
                     <div
