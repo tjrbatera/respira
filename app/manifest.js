@@ -5,8 +5,8 @@ export default function manifest() {
     description: "Aviso de fumaça de queimadas para a sua cidade, com o que fazer.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8f9fb",
-    theme_color: "#0f7a74",
+    background_color: "#0b0b0c",
+    theme_color: "#0b0b0c",
     lang: "pt-BR",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

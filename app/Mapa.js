@@ -14,8 +14,9 @@ export default function Mapa({ lat, lon, cor, rotulo, origem }) {
       if (!ativo || !ref.current) return;
       if (!mapa.current) {
         mapa.current = L.map(ref.current, { zoomControl: false, attributionControl: true });
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap",
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          attribution: "© OpenStreetMap © CARTO",
           maxZoom: 18,
         }).addTo(mapa.current);
       }
@@ -23,8 +24,8 @@ export default function Mapa({ lat, lon, cor, rotulo, origem }) {
       const itens = [];
       if (origem) {
         itens.push(
-          L.polyline([[origem.lat, origem.lon], [lat, lon]], { color: "#5a6475", weight: 3, dashArray: "8 8" }),
-          L.circleMarker([origem.lat, origem.lon], { radius: 6, color: "#5a6475", fillColor: "#9aa3b2", fillOpacity: 1, weight: 2 })
+          L.polyline([[origem.lat, origem.lon], [lat, lon]], { color: "#a0a0a6", weight: 3, dashArray: "8 8" }),
+          L.circleMarker([origem.lat, origem.lon], { radius: 6, color: "#a0a0a6", fillColor: "#f7e86a", fillOpacity: 1, weight: 2 })
             .bindTooltip(`fumaça vem daqui (${origem.direcao})`, { permanent: true, direction: "top", offset: [0, -6] })
         );
         mapa.current.fitBounds([[origem.lat, origem.lon], [lat, lon]], { padding: [50, 50] });

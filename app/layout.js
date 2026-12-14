@@ -1,6 +1,8 @@
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
+export const viewport = { themeColor: "#0b0b0c", colorScheme: "dark" };
+
 export const metadata = {
   metadataBase: new URL("https://respira-tjrbat.vercel.app"),
   title: "Respira · saiba antes de respirar",
