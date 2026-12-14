@@ -14,9 +14,8 @@ export default function Mapa({ lat, lon, cor, rotulo, origem }) {
       if (!ativo || !ref.current) return;
       if (!mapa.current) {
         mapa.current = L.map(ref.current, { zoomControl: false, attributionControl: true });
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-          subdomains: "abcd",
-          attribution: "© OpenStreetMap © CARTO",
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap",
           maxZoom: 18,
         }).addTo(mapa.current);
       }
